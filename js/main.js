@@ -13,7 +13,7 @@
     <div class="footer-col"><h3>Platser</h3><a href="platser.html">Umeå</a><a href="platser.html">Vännäs</a><a href="platser.html">Vindeln</a><a href="platser.html">Holmsund</a></div>
     <div class="footer-col footer-cta"><a class="btn btn--light" href="offert.html">Offertförfrågan</a><button class="btn btn--outline" data-callback>Bli uppringd</button></div>
   </div><div class="container footer-bottom"><div class="socials"><a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a><a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg></a><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 8H2v14h3V8zM3.5 2A2 2 0 100 4a2 2 0 003.5-2zM22 13c0-4-2-6-5-6-2 0-3 1-4 2V8H9v14h4v-7c0-2 1-3 3-3s2 1 2 3v7h4v-9z"/></svg></a></div><div class="legal-links"><a href="integritetspolicy.html">Integritetspolicy</a><a href="cookiepolicy.html">Cookiepolicy</a><button data-open-cookie-settings>Cookieinställningar</button></div></div></footer>
-  <div class="modal" id="callback-modal" role="dialog" aria-modal="true" aria-labelledby="callback-title" aria-hidden="true"><div class="modal-panel"><button class="modal-close" data-close-modal aria-label="Stäng">×</button><p class="eyebrow">Vi hör av oss</p><h2 id="callback-title">Bli uppringd</h2><form data-callback-form><div class="form-grid"><div class="field"><label for="cb-name">Namn *</label><input id="cb-name" name="name" required autocomplete="name"><span class="error"></span></div><div class="field"><label for="cb-phone">Telefon *</label><input id="cb-phone" name="phone" required autocomplete="tel"><span class="error"></span></div><div class="field full"><label for="cb-time">Önskad tid</label><select id="cb-time" name="time"><option>När som helst</option><option>Förmiddag</option><option>Eftermiddag</option></select></div><label class="check-field"><input type="checkbox" name="gdpr" required><span>Jag godkänner behandlingen enligt <a href="integritetspolicy.html">integritetspolicyn</a>. *</span></label><div class="field honeypot"><label>Webbplats</label><input name="website" tabindex="-1" autocomplete="off"></div></div><button class="btn btn--dark" type="submit">Skicka förfrågan</button><div class="confirmation" role="status">Tack! Vi kommer att ringa dig inom 24 timmar.</div></form></div></div>
+  <div class="modal" id="callback-modal" role="dialog" aria-modal="true" aria-labelledby="callback-title" aria-hidden="true"><div class="modal-panel"><button class="modal-close" data-close-modal aria-label="Stäng">×</button><p class="eyebrow">Vi hör av oss</p><h2 id="callback-title">Bli uppringd</h2><form data-callback-form action="api/contact.php" method="post"><div class="form-grid"><div class="field"><label for="cb-name">Namn *</label><input id="cb-name" name="name" required autocomplete="name"><span class="error"></span></div><div class="field"><label for="cb-phone">Telefon *</label><input id="cb-phone" name="phone" required autocomplete="tel"><span class="error"></span></div><div class="field full"><label for="cb-time">Önskad tid</label><select id="cb-time" name="time"><option>När som helst</option><option>Förmiddag</option><option>Eftermiddag</option></select></div><label class="check-field"><input type="checkbox" name="gdpr" required><span>Jag godkänner behandlingen enligt <a href="integritetspolicy.html">integritetspolicyn</a>. *</span></label><div class="field honeypot"><label>Webbplats</label><input name="website" tabindex="-1" autocomplete="off"></div></div><button class="btn btn--dark" type="submit">Skicka förfrågan</button><div class="confirmation" role="status">Tack! Vi kommer att ringa dig inom 24 timmar.</div></form></div></div>
   <div class="cookie-banner" id="cookie-banner" role="region" aria-label="Samtycke till cookies"><div><strong>Vi värnar om din integritet</strong><p>Vi använder nödvändiga cookies och ber om ditt samtycke innan externa eller analysbaserade funktioner aktiveras.</p></div><div class="cookie-actions"><button class="btn btn--light" data-cookie-action="accept">Acceptera alla</button><button class="btn btn--outline" data-cookie-action="necessary">Endast nödvändiga</button><button class="btn btn--outline" data-cookie-action="preferences">Anpassa inställningar</button></div></div>
   <div class="modal" id="cookie-modal" role="dialog" aria-modal="true" aria-labelledby="cookie-title" aria-hidden="true"><div class="modal-panel cookie-prefs"><button class="modal-close" data-cookie-action="close" aria-label="Stäng">×</button><h2 id="cookie-title">Cookieinställningar</h2><div class="toggle-row"><div><strong>Nödvändiga</strong><p>Alltid aktiva för grundläggande funktioner.</p></div><input type="checkbox" checked disabled></div><div class="toggle-row"><div><strong>Statistik/Analys</strong></div><input type="checkbox" data-toggle="analytics"></div><div class="toggle-row"><div><strong>Marknadsföring</strong></div><input type="checkbox" data-toggle="marketing"></div><div class="toggle-row"><div><strong>Externa tjänster / Kartor</strong></div><input type="checkbox" data-toggle="external"></div><button class="btn btn--dark" data-cookie-action="save">Spara inställningar</button></div></div>`;
 
@@ -98,6 +98,46 @@
       }
     });
 
+    function submitConteqtForm(form, formType) {
+      var submitButton = form.querySelector("[type=\"submit\"]");
+      var confirmation = form.querySelector(".confirmation");
+      var payload = {};
+      new FormData(form).forEach(function (value, key) {
+        payload[key] = value;
+      });
+      payload.formType = formType;
+      payload.gdpr = !!form.querySelector("[name=\"gdpr\"]").checked;
+      if (submitButton) submitButton.disabled = true;
+
+      fetch("api/contact.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (response) {
+        return response.json().catch(function () {
+          throw new Error("Servern returnerade ett ogiltigt svar.");
+        }).then(function (data) {
+          if (!response.ok || !data.ok) {
+            throw new Error(data.message || "Förfrågan kunde inte skickas.");
+          }
+          return data;
+        });
+      }).then(function (data) {
+        if (confirmation) {
+          confirmation.textContent = data.message || "Förfrågan har skickats.";
+          confirmation.classList.add("show");
+        }
+        form.reset();
+      }).catch(function (error) {
+        if (confirmation) {
+          confirmation.textContent = error.message;
+          confirmation.classList.add("show");
+        }
+      }).finally(function () {
+        if (submitButton) submitButton.disabled = false;
+      });
+    }
+
     document.querySelectorAll("[data-callback-form]").forEach(function (form) {
       form.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -106,9 +146,7 @@
           return;
         }
         if (form.querySelector("[name=\"website\"]").value) return;
-        var confirmation = form.querySelector(".confirmation");
-        if (confirmation) confirmation.classList.add("show");
-        form.reset();
+        submitConteqtForm(form, "callback");
       });
     });
 
@@ -121,9 +159,8 @@
         }
         var honeypot = form.querySelector("[name=\"website\"]");
         if (honeypot && honeypot.value) return;
-        var confirmation = form.querySelector(".confirmation");
-        if (confirmation) confirmation.classList.add("show");
-        form.reset();
+        var formType = form.closest(".quote-layout") ? "quote" : "contact";
+        submitConteqtForm(form, formType);
       });
     });
 
