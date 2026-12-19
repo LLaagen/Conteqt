@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Offertförfrågan | Conteqt AB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@500;700&family=Inter:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="subpage">
+    <main>
+      <section class="page-hero">
+        <div class="container">
+          <p class="eyebrow">Kom igång enkelt</p>
+          <h1>Offertförfrågan</h1>
+          <div class="trust-bullets">
+            <span>Alltid fast pris</span><span>Kostnadsfri genomgång</span
+            ><span>Svar inom 24 timmar</span>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container quote-layout">
+          <aside>
+            <p class="eyebrow">Beskriv ert projekt</p>
+            <h2>Få ett tydligt förslag</h2>
+            <p>
+              Ju mer ni berättar, desto bättre underlag får vi för en relevant
+              offert.
+            </p>
+          </aside>
+          <form class="form-card" data-validate-form>
+            <div class="form-grid">
+              <div class="field">
+                <label for="type">Typ av tjänst/projekt *</label
+                ><select id="type" name="type" required>
+                  <option value="">Välj</option>
+                  <option>Helhetsprojekt</option>
+                  <option>Renovering</option>
+                  <option>Rådgivning</option>
+                  <option>Underhåll</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="location">Ort / adress *</label
+                ><input
+                  id="location"
+                  name="location"
+                  required
+                  autocomplete="address-level2"
+                />
+              </div>
+              <div class="field">
+                <label for="time">Önskad tidsplan</label
+                ><input id="time" name="time" placeholder="Ex. våren 2027" />
+              </div>
+              <div class="field">
+                <label for="scope">Uppskattad omfattning</label
+                ><select id="scope" name="scope">
+                  <option>Vet inte ännu</option>
+                  <option>Litet</option>
+                  <option>Medelstort</option>
+                  <option>Stort</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="qname">Namn *</label
+                ><input id="qname" name="name" required autocomplete="name" />
+              </div>
+              <div class="field">
+                <label for="qemail">E-post *</label
+                ><input
+                  id="qemail"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                />
+              </div>
+              <div class="field full">
+                <label for="qphone">Telefon *</label
+                ><input id="qphone" name="phone" required autocomplete="tel" />
+              </div>
+              <div class="field full">
+                <label for="description">Beskrivning *</label
+                ><textarea
+                  id="description"
+                  name="description"
+                  required
+                ></textarea>
+              </div>
+              <label class="check-field"
+                ><input type="checkbox" name="gdpr" required /><span
+                  >Jag godkänner behandlingen av mina personuppgifter enligt
+                  <a href="integritetspolicy.html">integritetspolicyn</a>.
+                  *</span
+                ></label
+              >
+              <div class="field honeypot">
+                <label>Webbplats</label
+                ><input name="website" tabindex="-1" autocomplete="off" />
+              </div>
+            </div>
+            <button class="btn btn--dark" type="submit">
+              Skicka offertförfrågan
+            </button>
+            <div class="confirmation" role="status">
+              Tack för er förfrågan! Vi kontaktar er inom 24 timmar.
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+    <script src="js/site-config.js"></script>
+    <script src="js/consent.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
