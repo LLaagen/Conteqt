@@ -154,6 +154,12 @@ h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
 .team-grid { grid-template-columns:repeat(3,1fr); }
 .team-card img { width:100%; aspect-ratio:4/5; object-fit:cover; }
 .team-card h3 { margin:16px 0 4px; }
+.project-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.project-card { background:#fff; }
+.project-card img { width:100%; aspect-ratio:16/10; object-fit:cover; }
+.project-copy { padding:24px; }
+.project-copy h3 { margin-bottom:8px; }
+.project-location { font-weight:800; }
 
 .contact-grid, .quote-layout { display:grid; grid-template-columns:.75fr 1.25fr; gap:44px; }
 .contact-details { background:var(--dark-charcoal); color:#fff; padding:38px; }
@@ -207,12 +213,21 @@ h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
 .policy h2 { font-size:2.5rem; margin-top:48px; }
 .policy table { width:100%; border-collapse:collapse; }
 .policy th, .policy td { border:1px solid #ccc; padding:10px; text-align:left; }
+.admin-panel { max-width:900px; }
+.admin-login { max-width:460px; display:grid; gap:18px; }
+.admin-content[hidden], .admin-panel [hidden] { display:none; }
+.admin-section { margin:24px 0; }
+.admin-section h2 { font-size:clamp(2rem,4vw,3rem); }
+.admin-item { border-top:1px solid #c9c6c2; margin-top:22px; padding-top:20px; }
+.admin-item h3 { font-size:1.6rem; }
+.admin-status { min-height:1.5em; font-weight:700; }
+.admin-status.error { color:#a12a1f; }
 
 @media (max-width: 980px) {
   .desktop-nav, .header-cta { display:none; }
   .nav-wrap { grid-template-columns:1fr auto; }
   .menu-toggle { display:block; }
-  .service-grid, .article-grid, .article-list-grid, .review-grid, .team-grid { grid-template-columns:repeat(2,1fr); }
+  .service-grid, .article-grid, .article-list-grid, .review-grid, .team-grid, .project-grid { grid-template-columns:repeat(2,1fr); }
   .stats-grid, .process-grid { grid-template-columns:repeat(2,1fr); }
   .reference-grid { grid-template-columns:1fr; }
   .reference-image { min-height:480px; }
@@ -230,7 +245,7 @@ h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
   h1 { font-size:3.8rem; }
   h2 { font-size:3rem; }
   .section-head, .testimonials-head, .cta-strip-inner { align-items:flex-start; flex-direction:column; }
-  .service-grid, .article-grid, .article-list-grid, .review-grid, .team-grid, .value-grid, .split, .contact-grid, .quote-layout { grid-template-columns:1fr; }
+  .service-grid, .article-grid, .article-list-grid, .review-grid, .team-grid, .project-grid, .value-grid, .split, .contact-grid, .quote-layout { grid-template-columns:1fr; }
   .process-grid, .stats-grid { grid-template-columns:1fr; }
   .process-step { border-right:0; border-bottom:1px solid #c9c6c2; }
   .reference-image { min-height:380px; }

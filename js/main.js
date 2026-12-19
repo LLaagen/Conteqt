@@ -183,8 +183,14 @@
       });
     });
 
-    if (window.Swiper) {
+    function initializeTestimonialSwipers() {
+      if (!window.Swiper) return;
       document.querySelectorAll(".testimonial-swiper").forEach(function (element) {
+        if (!element.querySelector(".testimonial-card")) return;
+        if (element.swiper) {
+          element.swiper.update();
+          return;
+        }
         new Swiper(element, {
           slidesPerView: 1.08,
           spaceBetween: 12,
@@ -207,5 +213,7 @@
         });
       });
     }
+    initializeTestimonialSwipers();
+    window.addEventListener("conteqt:content-updated", initializeTestimonialSwipers);
   });
 })();

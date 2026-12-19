@@ -1,7 +1,7 @@
 Conteqt PHP mail solution
 =========================
 
-The endpoint is api/contact.php and requires PHP 7.4 or newer.
+The endpoints in api/ require PHP 7.4 or newer.
 
 Default configuration:
 - Recipient: conteqtab@gmail.com
@@ -29,3 +29,44 @@ Recommended test:
 curl -X POST https://your-domain.se/api/contact.php ^
   -H "Content-Type: application/json" ^
   -d "{\"formType\":\"contact\",\"name\":\"Testperson\",\"email\":\"test@example.com\",\"phone\":\"0700000000\",\"subject\":\"Test\",\"message\":\"Testmeddelande\",\"gdpr\":true}"
+
+Admin editor and JSON storage
+=============================
+
+Open https://your-domain.se/admin.html after setup. Admin login can edit
+projects completed, prices, contact details, service areas, map URLs, and
+testimonials. Project images must first be uploaded with FTP to the public
+img/ folder; enter a path such as img/project-photo.jpg in the editor.
+
+The private configuration and content data must be outside the public web
+root. By default the PHP endpoints use a directory named conteqt-private
+next to the public web root. For a typical cPanel account:
+
+  /home/ACCOUNT/conteqt-private/config.php
+  /home/ACCOUNT/conteqt-private/content.json
+  /home/ACCOUNT/public_html/ (the website files)
+
+If your paths differ, set CONTEQT_PRIVATE_DIR in your PHP hosting settings to
+the full path of the private directory. Create config.php with this content,
+replacing the example hash with a hash generated for a strong unique password:
+
+  <?php
+  return [
+      'admin_password_hash' => '$2y$...paste-generated-hash-here...',
+  ];
+
+Generate a password hash on a machine with PHP installed:
+
+  php -r "echo password_hash(readline('Admin password: '), PASSWORD_DEFAULT), PHP_EOL;"
+
+Never put the real password or config.php in public_html or commit it to source
+control. Keep the private directory readable/writable only by your hosting
+account (normally 700 for the directory and 600 for config.php/content.json).
+The content JSON is created on the first successful save.
+
+Enable HTTPS before using the admin login; the admin API rejects HTTP
+requests. Confirm the hosting supports PHP sessions and that the PHP process
+can create/write to the private directory.
+The admin session expires after 30 minutes idle. Keep a backup of content.json.
+Failed admin login attempts are rate-limited by a temporary hash of the
+connecting IP address; records older than 15 minutes are removed.

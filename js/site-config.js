@@ -12,18 +12,20 @@
       emailHref: "mailto:conteqtab@gmail.com",
       address: "Lärlingsgatan 18, 904 22 Umeå",
       openingHours: "Mån–Fre 08.00–17.00",
-      mapsLink: "https://www.google.com/maps?q=Ume%C3%A5",
-      mapsEmbed: "https://www.google.com/maps?q=Ume%C3%A5&output=embed"
+      mapsLink: "https://www.google.com/maps/search/?api=1&query=L%C3%A4rlingsgatan%2018%2C%20904%2022%20Ume%C3%A5",
+      mapsEmbed: "https://www.google.com/maps?q=L%C3%A4rlingsgatan%2018%2C%20904%2022%20Ume%C3%A5&output=embed",
+      serviceAreasMapLink: "https://www.google.com/maps/search/?api=1&query=Ume%C3%A5regionen",
+      serviceAreasMapEmbed: "https://www.google.com/maps?q=Ume%C3%A5%2C+V%C3%A4sterbottens+l%C3%A4n&output=embed"
     },
     prices: {
-      standingSeam: "Från XXX kr/m²",
-      concreteTiles: "Från XXX kr/m²",
-      clayTiles: "Från XXX kr/m²",
-      tp20SheetMetal: "Från XXX kr/m²",
-      roofReplacement: "Från XXX kr/m²",
-      roofInstallation: "Från XXX kr/m²",
+      standingSeam: "Begär offert",
+      concreteTiles: "Begär offert",
+      clayTiles: "Begär offert",
+      tp20SheetMetal: "Begär offert",
+      roofReplacement: "Begär offert",
+      roofInstallation: "Begär offert",
       inspection: "Kostnadsfri / platsbesök enligt överenskommelse",
-      maintenance: "Från XXX kr / offert"
+      maintenance: "Begär offert"
     },
     images: {
       roofMaintenance: "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1400&q=85",
@@ -103,6 +105,119 @@
     updateImages();
   }
 
+  function applyPublicContent(content) {
+    if (!content || typeof content !== "object") return;
+    if (content.prices) Object.assign(config.prices, content.prices);
+    if (content.company) {
+      Object.assign(config.company, content.company);
+      config.company.phoneHref = "tel:" + String(content.company.phone || "").replace(/[^\d+]/g, "");
+      config.company.emailHref = "mailto:" + String(content.company.email || "");
+    }
+    applyConfig();
+
+    document.querySelectorAll("[data-company-name]").forEach(function (element) {
+      element.textContent = config.company.name;
+    });
+
+    document.querySelectorAll("[data-content-stat=\"projectsCompleted\"]").forEach(function (element) {
+      element.textContent = content.projectsCompleted || "—";
+    });
+
+    var projectsSection = document.querySelector("[data-projects-section]");
+    var projectList = document.querySelector("[data-projects-list]");
+    if (projectsSection && projectList) {
+      projectList.replaceChildren();
+      (content.projects || []).forEach(function (project) {
+        var card = document.createElement("article");
+        card.className = "project-card";
+        if (project.image) {
+          var image = document.createElement("img");
+          image.src = project.image;
+          image.alt = project.title || "Utfört takprojekt";
+          image.loading = "lazy";
+          card.appendChild(image);
+        }
+        var copy = document.createElement("div");
+        copy.className = "project-copy";
+        var heading = document.createElement("h3");
+        heading.textContent = project.title || "";
+        copy.appendChild(heading);
+        if (project.location) {
+          var location = document.createElement("p");
+          location.className = "project-location";
+          location.textContent = project.location + (project.completedAt ? " · " + project.completedAt : "");
+          copy.appendChild(location);
+        }
+        if (project.description) {
+          var description = document.createElement("p");
+          description.textContent = project.description;
+          copy.appendChild(description);
+        }
+        card.appendChild(copy);
+        projectList.appendChild(card);
+      });
+      projectsSection.hidden = !content.projects || content.projects.length === 0;
+    }
+
+    var testimonialList = document.querySelector("[data-testimonials-list]");
+    var testimonialSection = document.querySelector("[data-testimonials-section]");
+    if (testimonialList && Array.isArray(content.testimonials)) {
+      testimonialList.replaceChildren();
+      content.testimonials.forEach(function (testimonial, index) {
+        var card = document.createElement("article");
+        card.className = "swiper-slide testimonial-card" + (index === 0 ? " active" : "");
+        var quote = document.createElement("blockquote");
+        quote.textContent = "“" + testimonial.quote + "”";
+        var cite = document.createElement("cite");
+        cite.textContent = [testimonial.name, testimonial.location].filter(Boolean).join(" · ");
+        card.appendChild(quote);
+        card.appendChild(cite);
+        testimonialList.appendChild(card);
+      });
+      if (testimonialSection) testimonialSection.hidden = content.testimonials.length === 0;
+      var progressBar = document.querySelector("#priser .progress-bar");
+      if (progressBar) {
+        progressBar.replaceChildren();
+        content.testimonials.forEach(function (_, index) {
+          var segment = document.createElement("span");
+          if (index === 0) segment.className = "active";
+          progressBar.appendChild(segment);
+        });
+      }
+    }
+
+    var serviceAreas = document.querySelector("[data-service-areas]");
+    if (serviceAreas && Array.isArray(content.company.serviceAreas)) {
+      serviceAreas.replaceChildren();
+      content.company.serviceAreas.forEach(function (area) {
+        var link = document.createElement("a");
+        link.className = "city-card";
+        link.href = "offert.html";
+        var heading = document.createElement("h3");
+        heading.textContent = area;
+        var text = document.createElement("p");
+        text.textContent = "Begär offert →";
+        link.appendChild(heading);
+        link.appendChild(text);
+        serviceAreas.appendChild(link);
+      });
+    }
+
+    window.dispatchEvent(new CustomEvent("conteqt:content-updated"));
+  }
+
   window.ConteqtConfig = config;
-  document.addEventListener("DOMContentLoaded", applyConfig);
+  window.ConteqtApplyPublicContent = applyPublicContent;
+  document.addEventListener("DOMContentLoaded", function () {
+    applyConfig();
+    fetch("api/content.php", { cache: "no-store" }).then(function (response) {
+      if (!response.ok) throw new Error("Kunde inte läsa webbplatsinnehåll från servern.");
+      return response.json();
+    }).then(function (data) {
+      if (!data.ok) throw new Error(data.message || "Ogiltigt svar från innehållstjänsten.");
+      applyPublicContent(data.content);
+    }).catch(function (error) {
+      console.error("Conteqt content load failed:", error);
+    });
+  });
 })();

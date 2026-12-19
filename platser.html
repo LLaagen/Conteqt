@@ -44,7 +44,7 @@
       <section class="section section--surface">
         <div class="container">
           <h2>Våra orter</h2>
-          <div class="city-grid">
+          <div class="city-grid" data-service-areas>
             <a class="city-card" href="offert.html"
               ><h3>Umeå</h3>
               <p>Begär offert →</p></a
@@ -76,14 +76,14 @@
       <section class="section">
         <div class="container">
           <h2>Områdeskarta</h2>
-          <div class="map-placeholder" data-map-placeholder>
+          <div class="map-placeholder" data-map-placeholder data-map-config="company.serviceAreasMapEmbed">
             <p>En karta visas först efter ditt samtycke.</p>
             <div class="hero-actions">
               <button class="btn btn--dark" data-map-approve>
                 Godkänn & visa karta</button
               ><a
                 class="btn btn--outline"
-                data-config-href="company.mapsLink"
+                data-config-href="company.serviceAreasMapLink"
                 href="https://www.google.com/maps?q=Ume%C3%A5"
                 target="_blank"
                 rel="noopener"

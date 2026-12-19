@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Administration | Conteqt AB</title>
+    <link rel="icon" type="image/jpeg" href="img/logo.jpg" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="subpage">
+    <main class="section">
+      <div class="container admin-panel">
+        <p class="eyebrow">Conteqt AB</p>
+        <h1>Webbplatsadministration</h1>
+        <form class="form-card admin-login" id="admin-login">
+          <div class="field">
+            <label for="admin-password">Administratörslösenord</label>
+            <input id="admin-password" type="password" autocomplete="current-password" required />
+          </div>
+          <button class="btn btn--dark" type="submit">Logga in</button>
+        </form>
+
+        <section class="admin-content" id="admin-content" hidden>
+          <div class="section-head">
+            <h2>Redigera webbplatsinnehåll</h2>
+            <button class="btn btn--outline" id="admin-logout" type="button">Logga ut</button>
+          </div>
+          <form id="admin-editor">
+            <section class="admin-section form-card">
+              <h2>Företag och statistik</h2>
+              <div class="form-grid">
+                <div class="field"><label for="company-name">Företagsnamn</label><input id="company-name" name="company.name" required /></div>
+                <div class="field"><label for="project-count">Utförda projekt</label><input id="project-count" name="projectsCompleted" type="number" min="0" max="100000" /></div>
+                <div class="field"><label for="company-phone">Telefon</label><input id="company-phone" name="company.phone" required /></div>
+                <div class="field"><label for="company-email">E-post</label><input id="company-email" name="company.email" type="email" required /></div>
+                <div class="field full"><label for="company-address">Adress</label><input id="company-address" name="company.address" required /></div>
+                <div class="field"><label for="company-hours">Öppettider</label><input id="company-hours" name="company.openingHours" required /></div>
+                <div class="field full"><label for="service-areas">Serviceområden (separera med kommatecken)</label><input id="service-areas" name="company.serviceAreas" /></div>
+                <div class="field full"><label for="maps-link">Google Maps-länk</label><input id="maps-link" name="company.mapsLink" type="url" required /></div>
+                <div class="field full"><label for="maps-embed">Google Maps inbäddningslänk</label><input id="maps-embed" name="company.mapsEmbed" type="url" required /></div>
+                <div class="field full"><label for="areas-map-link">Länk till verksamhetsområdena</label><input id="areas-map-link" name="company.serviceAreasMapLink" type="url" required /></div>
+                <div class="field full"><label for="areas-map-embed">Inbäddningslänk för verksamhetsområdena</label><input id="areas-map-embed" name="company.serviceAreasMapEmbed" type="url" required /></div>
+              </div>
+            </section>
+
+            <section class="admin-section form-card">
+              <h2>Priser</h2>
+              <div class="form-grid" id="admin-prices"></div>
+            </section>
+
+            <section class="admin-section form-card">
+              <div class="section-head"><h2>Utförda projekt</h2><button class="btn btn--outline" id="add-project" type="button">Lägg till projekt</button></div>
+              <div id="admin-projects"></div>
+            </section>
+
+            <section class="admin-section form-card">
+              <div class="section-head"><h2>Kundomdömen</h2><button class="btn btn--outline" id="add-testimonial" type="button">Lägg till omdöme</button></div>
+              <div id="admin-testimonials"></div>
+            </section>
+
+            <button class="btn btn--dark" type="submit">Spara ändringar</button>
+          </form>
+        </section>
+        <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>
+        <a href="index.html">Tillbaka till webbplatsen</a>
+      </div>
+    </main>
+    <script src="js/admin.js"></script>
+  </body>
+</html>

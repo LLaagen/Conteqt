@@ -40,10 +40,19 @@
 
   function getConsent() { return state ? Object.assign({}, state) : null; }
 
+  function allowExternal() {
+    save({
+      analytics: hasConsent("analytics"),
+      marketing: hasConsent("marketing"),
+      external: true
+    });
+  }
+
   window.ConteqtConsent = {
     hasConsent: hasConsent,
     getConsent: getConsent,
     openPreferences: openPreferences,
+    allowExternal: allowExternal,
     reset: function () { localStorage.removeItem(STORAGE_KEY); state = null; location.reload(); }
   };
 
@@ -96,28 +105,50 @@
       button.addEventListener("click", openPreferences);
     });
 
+    function showMap(placeholder) {
+      if (!placeholder) return;
+      var configPath = (placeholder.getAttribute("data-map-config") || "company.mapsEmbed").split(".");
+      var mapUrl = configPath.reduce(function (value, key) {
+        return value && value[key];
+      }, window.ConteqtConfig);
+      if (!mapUrl) throw new Error("Map embed URL is not configured.");
+      var existingMap = placeholder.querySelector("iframe");
+      if (existingMap) {
+        if (existingMap.src !== mapUrl) existingMap.src = mapUrl;
+        return;
+      }
+      var iframe = document.createElement("iframe");
+      iframe.title = "Karta till Conteqt AB, Lärlingsgatan 18 i Umeå";
+      iframe.src = mapUrl;
+      iframe.width = "100%";
+      iframe.height = "360";
+      iframe.style.border = "0";
+      iframe.loading = "lazy";
+      iframe.referrerPolicy = "no-referrer-when-downgrade";
+      placeholder.replaceChildren(iframe);
+    }
+
+    document.addEventListener("conteqt:consent-updated", function (event) {
+      if (!event.detail || !event.detail.external) return;
+      document.querySelectorAll("[data-map-placeholder]").forEach(showMap);
+    });
+    window.addEventListener("conteqt:content-updated", function () {
+      if (!hasConsent("external")) return;
+      document.querySelectorAll("[data-map-placeholder]").forEach(showMap);
+    });
+
     document.querySelectorAll("[data-map-approve]").forEach(function (button) {
       button.addEventListener("click", function () {
         if (!hasConsent("external")) {
-          openPreferences();
+          allowExternal();
           return;
         }
-        var placeholder = button.closest("[data-map-placeholder]");
-        if (placeholder) {
-          var mapUrl = window.ConteqtConfig && window.ConteqtConfig.company.mapsEmbed;
-          if (!mapUrl) {
-            throw new Error("Map embed URL is not configured.");
-          }
-          var iframe = document.createElement("iframe");
-          iframe.title = "Karta";
-          iframe.src = mapUrl;
-          iframe.width = "100%";
-          iframe.height = "360";
-          iframe.style.border = "0";
-          iframe.loading = "lazy";
-          placeholder.replaceChildren(iframe);
-        }
+        showMap(button.closest("[data-map-placeholder]"));
       });
     });
+
+    if (hasConsent("external")) {
+      document.querySelectorAll("[data-map-placeholder]").forEach(showMap);
+    }
   });
 })();

@@ -6,3 +6,7 @@
 <Files "README.txt">
     Require all denied
 </Files>
+
+<Files "content-store.php">
+    Require all denied
+</Files>
