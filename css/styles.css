@@ -148,6 +148,8 @@ h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
 .review-card { background:var(--bg-surface); padding:30px; min-height:270px; }
 .review-card.featured { background:var(--dark-charcoal); color:#fff; }
 .stars { letter-spacing:.1em; }
+.review-meta { margin-bottom:0; }
+.review-empty { padding:24px; background:var(--bg-surface); }
 .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
 .stat { background:var(--bg-surface); padding:28px; }
 .stat strong { display:block; font-family:var(--heading); font-size:3.5rem; }
@@ -218,6 +220,7 @@ h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
 .admin-content[hidden], .admin-panel [hidden] { display:none; }
 .admin-section { margin:24px 0; }
 .admin-section h2 { font-size:clamp(2rem,4vw,3rem); }
+.admin-google-actions { margin-top:24px; }
 .admin-item { border-top:1px solid #c9c6c2; margin-top:22px; padding-top:20px; }
 .admin-item h3 { font-size:1.6rem; }
 .admin-status { min-height:1.5em; font-weight:700; }

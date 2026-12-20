@@ -79,6 +79,7 @@ The editor can update:
 - Service prices.
 - Company contact details, service areas, and map links.
 - Customer testimonials.
+- Manual reviews, Google Place ID, and the private Google Places API key.
 
 Changes are saved to a JSON file outside the public web root and loaded by the
 public website. To add a project photo, upload it by FTP to the public img/
@@ -123,6 +124,23 @@ Admin authentication requires HTTPS. The admin session expires after 30
 minutes without activity; login attempts are rate-limited. If saving fails,
 check that the private directory exists and is writable by PHP.
 
+Google reviews
+--------------
+
+In /admin.html, enter the Google Place ID and a Google Places API (New) key in
+the Google Reviews settings. Enable Places API (New) and billing in Google
+Cloud, and restrict the key to the Places API; apply an IP restriction too if
+your host provides a stable outbound IP. The key is stored in the private
+config.php and is never returned to the browser. Leaving the key field blank
+keeps the existing key. Environment variables GOOGLE_PLACES_API_KEY and
+GOOGLE_PLACE_ID are supported as fallbacks.
+
+Automatic reviews are cached privately for 24 hours. Admin can request an
+immediate refresh. Manually managed reviews are edited in the Recensioner
+section of the admin editor and combined with Google reviews on
+recensioner.html. Google reviews remain available from the last cache if an
+API request fails.
+
 Maps and consent
 ----------------
 
@@ -143,6 +161,8 @@ Project files
 - api/contact.php: contact, quote, and callback email endpoint.
 - api/admin.php, api/content.php, api/content-store.php: admin APIs and JSON
   content storage.
+- api/reviews.php and api/reviews-service.php: public combined reviews and
+  private Google API/cache handling.
 - api/README.txt: additional mail and hosting setup notes.
 
 Before launch

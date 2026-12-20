@@ -183,6 +183,76 @@
       });
     });
 
+    var reviewList = document.getElementById("review-list");
+    if (reviewList) {
+      var reviewSummary = document.getElementById("google-review-summary");
+      var reviewEmpty = document.getElementById("review-empty");
+      var writeReviewLink = document.getElementById("google-write-review");
+      fetch("api/reviews.php", { cache: "no-store" }).then(function (response) {
+        if (!response.ok) throw new Error("Recensionerna kunde inte hämtas.");
+        return response.json();
+      }).then(function (data) {
+        if (!data.ok || !Array.isArray(data.reviews)) throw new Error("Recensionerna kunde inte läsas.");
+
+        reviewList.replaceChildren();
+        data.reviews.forEach(function (review, index) {
+          var card = document.createElement("article");
+          card.className = "review-card" + (index === 0 ? " featured" : "");
+
+          var stars = document.createElement("div");
+          stars.className = "stars";
+          stars.textContent = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+          stars.setAttribute("aria-label", review.rating + " av 5 stjärnor");
+          card.appendChild(stars);
+
+          var quote = document.createElement("blockquote");
+          quote.textContent = review.text;
+          card.appendChild(quote);
+
+          var details = document.createElement("p");
+          details.className = "review-meta";
+          var author = document.createElement("strong");
+          author.textContent = review.author;
+          details.appendChild(author);
+          var metadata = [review.date, review.source].filter(Boolean).join(" · ");
+          if (metadata) {
+            details.appendChild(document.createElement("br"));
+            details.appendChild(document.createTextNode(metadata));
+          }
+          card.appendChild(details);
+
+          if (review.url) {
+            var sourceLink = document.createElement("a");
+            sourceLink.href = review.url;
+            sourceLink.target = "_blank";
+            sourceLink.rel = "noopener noreferrer";
+            sourceLink.textContent = "Visa recension";
+            card.appendChild(sourceLink);
+          }
+          reviewList.appendChild(card);
+        });
+
+        if (typeof data.rating === "number") {
+          var summaryText = "★ " + data.rating.toFixed(1) + " / 5";
+          if (Number.isInteger(data.userRatingCount)) {
+            summaryText += " · " + data.userRatingCount + " Google-betyg";
+          }
+          reviewSummary.textContent = summaryText;
+        } else {
+          reviewSummary.hidden = true;
+        }
+        reviewEmpty.hidden = data.reviews.length > 0;
+        if (data.write_review_url) {
+          writeReviewLink.href = data.write_review_url;
+          writeReviewLink.hidden = false;
+        }
+      }).catch(function () {
+        reviewList.replaceChildren();
+        reviewSummary.hidden = true;
+        reviewEmpty.hidden = false;
+      });
+    }
+
     function initializeTestimonialSwipers() {
       if (!window.Swiper) return;
       document.querySelectorAll(".testimonial-swiper").forEach(function (element) {

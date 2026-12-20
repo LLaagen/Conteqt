@@ -27,13 +27,88 @@ function contentStoreDirectory(): string
 
 function contentStoreConfig(): array
 {
-    $path = contentStoreDirectory() . DIRECTORY_SEPARATOR . 'config.php';
+    $path = contentStoreConfigPath();
     if (!is_file($path)) {
         return [];
     }
 
     $config = require $path;
     return is_array($config) ? $config : [];
+}
+
+function contentStoreConfigPath(): string
+{
+    return contentStoreDirectory() . DIRECTORY_SEPARATOR . 'config.php';
+}
+
+function updateContentStoreConfig(array $updates, array $removeKeys = []): bool
+{
+    $directory = contentStoreDirectory();
+    $lock = fopen($directory . DIRECTORY_SEPARATOR . 'config.lock', 'c');
+    if ($lock === false || !flock($lock, LOCK_EX)) {
+        if (is_resource($lock)) {
+            fclose($lock);
+        }
+        return false;
+    }
+
+    try {
+        $config = contentStoreConfig();
+        foreach ($removeKeys as $key) {
+            unset($config[$key]);
+        }
+        foreach ($updates as $key => $value) {
+            $config[$key] = $value;
+        }
+
+        $jsonSafePhp = "<?php\ndeclare(strict_types=1);\n\nreturn " . var_export($config, true) . ";\n";
+        $path = contentStoreConfigPath();
+        $temporaryPath = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
+        if (file_put_contents($temporaryPath, $jsonSafePhp, LOCK_EX) === false) {
+            return false;
+        }
+        @chmod($temporaryPath, 0600);
+
+        if (!rename($temporaryPath, $path)) {
+            @unlink($temporaryPath);
+            return false;
+        }
+
+        @chmod($path, 0600);
+        if (function_exists('opcache_invalidate')) {
+            opcache_invalidate($path, true);
+        }
+        return true;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+function contentStoreGooglePlacesApiKey(): string
+{
+    $config = contentStoreConfig();
+    $configuredKey = $config['google_places_api_key'] ?? '';
+    $key = is_string($configuredKey) ? trim($configuredKey) : '';
+    if ($key !== '') {
+        return $key;
+    }
+
+    $environmentKey = getenv('GOOGLE_PLACES_API_KEY');
+    return $environmentKey === false ? '' : trim($environmentKey);
+}
+
+function contentStoreGooglePlaceId(): string
+{
+    $config = contentStoreConfig();
+    $configuredPlaceId = $config['google_place_id'] ?? '';
+    $placeId = is_string($configuredPlaceId) ? trim($configuredPlaceId) : '';
+    if ($placeId !== '') {
+        return $placeId;
+    }
+
+    $environmentPlaceId = getenv('GOOGLE_PLACE_ID');
+    return $environmentPlaceId === false ? '' : trim($environmentPlaceId);
 }
 
 function contentStoreDefaults(): array
@@ -64,6 +139,7 @@ function contentStoreDefaults(): array
         ],
         'projects' => [],
         'testimonials' => [],
+        'reviews' => [],
     ];
 }
 
@@ -236,6 +312,7 @@ function validateContent(array $input): ?array
         'company' => [],
         'projects' => [],
         'testimonials' => [],
+        'reviews' => [],
     ];
 
     $projectCount = trim((string) ($input['projectsCompleted'] ?? ''));
@@ -285,7 +362,7 @@ function validateContent(array $input): ?array
         }
     }
 
-    foreach (['projects' => 50, 'testimonials' => 30] as $key => $maxItems) {
+    foreach (['projects' => 50, 'testimonials' => 30, 'reviews' => 100] as $key => $maxItems) {
         $items = $input[$key] ?? [];
         if (!is_array($items) || count($items) > $maxItems) {
             return null;
@@ -309,7 +386,7 @@ function validateContent(array $input): ?array
                     return null;
                 }
                 $content[$key][] = $project;
-            } else {
+            } elseif ($key === 'testimonials') {
                 $testimonial = [
                     'quote' => trim((string) ($item['quote'] ?? '')),
                     'name' => trim((string) ($item['name'] ?? '')),
@@ -320,6 +397,49 @@ function validateContent(array $input): ?array
                     return null;
                 }
                 $content[$key][] = $testimonial;
+            } else {
+                foreach (['id', 'author', 'rating', 'text', 'date', 'source', 'url'] as $field) {
+                    if (isset($item[$field]) && !is_scalar($item[$field])) {
+                        return null;
+                    }
+                }
+                $author = trim(strip_tags((string) ($item['author'] ?? '')));
+                $text = trim(strip_tags((string) ($item['text'] ?? '')));
+                $date = trim((string) ($item['date'] ?? ''));
+                $source = trim(strip_tags((string) ($item['source'] ?? 'Google')));
+                if ($source === '') {
+                    $source = 'Google';
+                }
+                $url = trim((string) ($item['url'] ?? ''));
+                $id = trim((string) ($item['id'] ?? ''));
+                $rating = filter_var($item['rating'] ?? null, FILTER_VALIDATE_INT);
+
+                if ($id === '') {
+                    $id = bin2hex(random_bytes(8));
+                }
+                if (preg_match('/^[A-Za-z0-9_-]{1,80}$/', $id) !== 1
+                    || $author === '' || strlen($author) > 150
+                    || $text === '' || strlen($text) > 3000
+                    || $rating === false || $rating < 1 || $rating > 5
+                    || $source === '' || strlen($source) > 80
+                    || ($date !== '' && (
+                        preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1
+                        || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))
+                    ))
+                    || ($url !== '' && (filter_var($url, FILTER_VALIDATE_URL) === false
+                        || !in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true))) {
+                    return null;
+                }
+
+                $content[$key][] = [
+                    'id' => $id,
+                    'author' => $author,
+                    'rating' => $rating,
+                    'text' => $text,
+                    'date' => $date,
+                    'source' => $source,
+                    'url' => $url,
+                ];
             }
         }
     }

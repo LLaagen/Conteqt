@@ -3,6 +3,6 @@
     php_flag log_errors on
 </IfModule>
 
-<FilesMatch "(?i)^(README\.txt|content-store\.php|config\.php|content\.json|admin-login-attempts\.json)$">
+<FilesMatch "(?i)^(README\.txt|content-store\.php|reviews-service\.php|config\.php|content\.json|admin-login-attempts\.json)$">
     Require all denied
 </FilesMatch>

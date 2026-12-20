@@ -59,8 +59,37 @@
               <div id="admin-testimonials"></div>
             </section>
 
+            <section class="admin-section form-card">
+              <div class="section-head"><h2>Recensioner</h2><button class="btn btn--outline" id="add-review" type="button">Lägg till recension</button></div>
+              <div id="admin-reviews"></div>
+            </section>
+
             <button class="btn btn--dark" type="submit">Spara ändringar</button>
           </form>
+
+          <section class="admin-section form-card" aria-labelledby="google-settings-title">
+            <h2 id="google-settings-title">Google Reviews-inställningar</h2>
+            <form id="google-settings-form">
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="google-place-id">Google Place ID</label>
+                  <input id="google-place-id" name="place_id" autocomplete="off" placeholder="ChIJ..." />
+                </div>
+                <div class="field full">
+                  <label for="google-api-key">Google Places API-nyckel</label>
+                  <input id="google-api-key" name="api_key" type="password" autocomplete="new-password" />
+                  <small id="google-key-status">Nyckeln visas aldrig här. Lämna fältet tomt för att behålla nuvarande nyckel.</small>
+                </div>
+                <label class="check-field"><input id="google-clear-key" name="clear_api_key" type="checkbox" /><span>Rensa sparad nyckel (miljövariabler påverkas inte)</span></label>
+              </div>
+              <button class="btn btn--dark" type="submit">Spara Google-inställningar</button>
+            </form>
+            <div class="section-head admin-google-actions">
+              <p>Hämtade Google-recensioner cachelagras i 24 timmar.</p>
+              <button class="btn btn--outline" id="refresh-google-reviews" type="button">Uppdatera Google-recensioner nu</button>
+            </div>
+            <p class="admin-status" id="google-status" role="status" aria-live="polite"></p>
+          </section>
         </section>
         <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>
         <a href="index.html">Tillbaka till webbplatsen</a>

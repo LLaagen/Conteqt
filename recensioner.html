@@ -21,57 +21,14 @@
         <div class="container">
           <p class="eyebrow">Kundupplevelser</p>
           <h1>Recensioner</h1>
-          <p class="lead"><span class="stars">★★★★★</span> 4,9 / 5</p>
+          <p class="lead" id="google-review-summary" aria-live="polite">Hämtar recensioner …</p>
+          <a class="btn btn--light" id="google-write-review" href="#" target="_blank" rel="noopener noreferrer" hidden>Lämna en recension på Google</a>
         </div>
       </section>
       <section class="section">
-        <div class="container review-grid">
-          <article class="review-card featured">
-            <div class="stars">★★★★★</div>
-            <blockquote>
-              “En trygg process från början till slut. All kommunikation var
-              tydlig och resultatet överträffade förväntningarna.”
-            </blockquote>
-            <p><strong>Anna & Erik</strong><br />Göteborg · Helhetsprojekt</p>
-          </article>
-          <article class="review-card">
-            <div class="stars">★★★★★</div>
-            <blockquote>
-              “Vi fick ett fast pris, bra rådgivning och riktigt hög kvalitet i
-              utförandet.”
-            </blockquote>
-            <p><strong>Maria L.</strong><br />Mölndal · Renovering</p>
-          </article>
-          <article class="review-card">
-            <div class="stars">★★★★★</div>
-            <blockquote>
-              “Snabbt svar och en lösning som passade både behov och budget.”
-            </blockquote>
-            <p><strong>Johan P.</strong><br />Borås · Rådgivning</p>
-          </article>
-          <article class="review-card">
-            <div class="stars">★★★★★</div>
-            <blockquote>
-              “Mycket professionellt och personligt. Vi känner oss trygga med
-              valet.”
-            </blockquote>
-            <p><strong>Elin S.</strong><br />Kungsbacka · Underhåll</p>
-          </article>
-          <article class="review-card">
-            <div class="stars">★★★★★</div>
-            <blockquote>
-              “Tidsplanen höll och alla frågor besvarades snabbt under
-              projektet.”
-            </blockquote>
-            <p><strong>Fredrik N.</strong><br />Göteborg · Helhetsprojekt</p>
-          </article>
-          <article class="review-card">
-            <div class="stars">★★★★★</div>
-            <blockquote>
-              “Nära, engagerade och noggrant utfört. Vi rekommenderar Conteqt.”
-            </blockquote>
-            <p><strong>Sara B.</strong><br />Partille · Renovering</p>
-          </article>
+        <div class="container">
+          <div class="review-grid" id="review-list" aria-live="polite"></div>
+          <p class="review-empty" id="review-empty" hidden>Inga recensioner har publicerats ännu. Välkommen tillbaka snart.</p>
         </div>
       </section>
       <section class="reference-grid">

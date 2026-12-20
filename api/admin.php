@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/content-store.php';
+require_once __DIR__ . '/reviews-service.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -66,6 +67,73 @@ if ($action === 'logout') {
     $_SESSION = [];
     session_destroy();
     contentJsonResponse(200, ['ok' => true]);
+}
+
+if ($action === 'get-google-settings') {
+    contentJsonResponse(200, [
+        'ok' => true,
+        'place_id' => contentStoreGooglePlaceId(),
+        'has_api_key' => contentStoreGooglePlacesApiKey() !== '',
+    ]);
+}
+
+if ($action === 'save-google-settings') {
+    if (isset($request['place_id']) && !is_string($request['place_id'])) {
+        contentJsonResponse(422, ['ok' => false, 'message' => 'Google Place ID har ett ogiltigt format.']);
+    }
+    if (isset($request['api_key']) && !is_string($request['api_key'])) {
+        contentJsonResponse(422, ['ok' => false, 'message' => 'API-nyckeln har ett ogiltigt format.']);
+    }
+    if (isset($request['clear_api_key']) && !is_bool($request['clear_api_key'])) {
+        contentJsonResponse(422, ['ok' => false, 'message' => 'Valet för att rensa API-nyckeln är ogiltigt.']);
+    }
+
+    $placeId = trim($request['place_id'] ?? '');
+    $apiKey = trim($request['api_key'] ?? '');
+    $clearApiKey = ($request['clear_api_key'] ?? false) === true;
+    if (preg_match('/^[A-Za-z0-9_-]{1,200}$/', $placeId) !== 1 && $placeId !== '') {
+        contentJsonResponse(422, ['ok' => false, 'message' => 'Google Place ID har ett ogiltigt format.']);
+    }
+    if (($apiKey !== '' && preg_match('/^[\x21-\x7E]{1,512}$/D', $apiKey) !== 1)
+        || ($clearApiKey && $apiKey !== '')) {
+        contentJsonResponse(422, ['ok' => false, 'message' => 'Kontrollera API-nyckeln och valet för att rensa den.']);
+    }
+
+    $updates = ['google_place_id' => $placeId];
+    if ($clearApiKey) {
+        $updates['google_places_api_key'] = '';
+    } elseif ($apiKey !== '') {
+        $updates['google_places_api_key'] = $apiKey;
+    }
+    if (!updateContentStoreConfig($updates)) {
+        error_log('Conteqt: could not persist Google Places settings.');
+        contentJsonResponse(500, ['ok' => false, 'message' => 'Google-inställningarna kunde inte sparas.']);
+    }
+
+    contentJsonResponse(200, [
+        'ok' => true,
+        'place_id' => contentStoreGooglePlaceId(),
+        'has_api_key' => contentStoreGooglePlacesApiKey() !== '',
+    ]);
+}
+
+if ($action === 'refresh-google-reviews') {
+    try {
+        $result = getCombinedReviews(true);
+    } catch (RuntimeException $error) {
+        error_log('Conteqt: could not refresh Google reviews.');
+        contentJsonResponse(500, ['ok' => false, 'message' => 'Recensionerna kunde inte uppdateras just nu.']);
+    }
+    contentJsonResponse(200, [
+        'ok' => true,
+        'refreshed' => $result['google_fetched'],
+        'review_count' => count($result['reviews']),
+        'message' => $result['google_fetched']
+            ? 'Google-recensionerna har uppdaterats.'
+            : ($result['google_configured']
+                ? 'Google kunde inte hämtas. Tillgänglig cache och manuella recensioner visas.'
+                : 'Google-inställningar saknas. Manuella recensioner och eventuell cache visas.'),
+    ]);
 }
 
 if ($action !== 'save') {

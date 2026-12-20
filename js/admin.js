@@ -3,6 +3,7 @@
 
   var csrfToken = "";
   var status = document.getElementById("admin-status");
+  var googleStatus = document.getElementById("google-status");
   var editor = document.getElementById("admin-editor");
   var contentPanel = document.getElementById("admin-content");
   var priceLabels = {
@@ -54,6 +55,10 @@
     input.name = name;
     input.value = value || "";
     if (options && options.multiline) input.rows = 3;
+    if (options && options.type) input.type = options.type;
+    if (options && options.min !== undefined) input.min = options.min;
+    if (options && options.max !== undefined) input.max = options.max;
+    if (options && options.required) input.required = true;
     wrapper.appendChild(label);
     wrapper.appendChild(input);
     return wrapper;
@@ -63,7 +68,7 @@
     var card = document.createElement("div");
     card.className = "admin-item";
     var title = document.createElement("h3");
-    title.textContent = kind === "project" ? "Projekt" : "Omdöme";
+    title.textContent = kind === "project" ? "Projekt" : kind === "review" ? "Recension" : "Omdöme";
     card.appendChild(title);
 
     if (kind === "project") {
@@ -72,6 +77,36 @@
       card.appendChild(field("Beskrivning", "description", item.description, { multiline: true, full: true }));
       card.appendChild(field("Bild: img/filnamn.jpg eller fullständig https-URL", "image", item.image, { full: true }));
       card.appendChild(field("Färdigställt (valfritt)", "completedAt", item.completedAt));
+    } else if (kind === "review") {
+      var id = document.createElement("input");
+      id.type = "hidden";
+      id.name = "id";
+      id.value = item.id || "";
+      card.appendChild(id);
+      card.appendChild(field("Författare", "author", item.author, { required: true }));
+      card.appendChild(field("Betyg (1–5)", "rating", item.rating || "5", { type: "number", min: "1", max: "5", required: true }));
+      card.appendChild(field("Recension", "text", item.text, { multiline: true, full: true, required: true }));
+      card.appendChild(field("Datum (valfritt)", "date", item.date, { type: "date" }));
+      card.appendChild(field("Källa", "source", item.source || "Google"));
+      card.appendChild(field("Länk (valfritt)", "url", item.url, { type: "url", full: true }));
+      var moveUp = document.createElement("button");
+      moveUp.type = "button";
+      moveUp.className = "btn btn--outline";
+      moveUp.textContent = "Flytta upp";
+      moveUp.addEventListener("click", function () {
+        var previous = card.previousElementSibling;
+        if (previous) container.insertBefore(card, previous);
+      });
+      card.appendChild(moveUp);
+      var moveDown = document.createElement("button");
+      moveDown.type = "button";
+      moveDown.className = "btn btn--outline";
+      moveDown.textContent = "Flytta ned";
+      moveDown.addEventListener("click", function () {
+        var next = card.nextElementSibling;
+        if (next) container.insertBefore(next, card);
+      });
+      card.appendChild(moveDown);
     } else {
       card.appendChild(field("Kundens omdöme", "quote", item.quote, { multiline: true, full: true }));
       card.appendChild(field("Namn (valfritt)", "name", item.name));
@@ -113,6 +148,10 @@
     var testimonials = document.getElementById("admin-testimonials");
     testimonials.replaceChildren();
     content.testimonials.forEach(function (testimonial) { addItem(testimonials, "testimonial", testimonial); });
+
+    var reviews = document.getElementById("admin-reviews");
+    reviews.replaceChildren();
+    (content.reviews || []).forEach(function (review) { addItem(reviews, "review", review); });
   }
 
   function readItems(container, kind) {
@@ -123,6 +162,17 @@
       });
       if (kind === "testimonial") {
         return { quote: item.quote, name: item.name, location: item.location };
+      }
+      if (kind === "review") {
+        return {
+          id: item.id,
+          author: item.author,
+          rating: item.rating,
+          text: item.text,
+          date: item.date,
+          source: item.source,
+          url: item.url
+        };
       }
       return {
         title: item.title,
@@ -151,7 +201,8 @@
         serviceAreasMapEmbed: document.getElementById("areas-map-embed").value.trim()
       },
       projects: readItems(document.getElementById("admin-projects"), "project"),
-      testimonials: readItems(document.getElementById("admin-testimonials"), "testimonial")
+      testimonials: readItems(document.getElementById("admin-testimonials"), "testimonial"),
+      reviews: readItems(document.getElementById("admin-reviews"), "review")
     };
     Object.keys(priceLabels).forEach(function (key) {
       var input = document.querySelector('[name="price.' + key + '"]');
@@ -186,6 +237,14 @@
       fillEditor(data.content);
       contentPanel.hidden = false;
       document.getElementById("admin-login").hidden = true;
+      return request("get-google-settings");
+    }).then(function (settings) {
+      document.getElementById("google-place-id").value = settings.place_id || "";
+      document.getElementById("google-api-key").value = "";
+      document.getElementById("google-clear-key").checked = false;
+      document.getElementById("google-key-status").textContent = settings.has_api_key
+        ? "En API-nyckel är konfigurerad. Den visas aldrig här. Lämna fältet tomt för att behålla nuvarande nyckel."
+        : "Ingen API-nyckel är konfigurerad. Nyckeln visas aldrig här.";
       showStatus("Inloggad. Ändringar visas på webbplatsen efter att de sparats.", false);
     }).catch(function (error) {
       showStatus(error.message, true);
@@ -207,6 +266,43 @@
   });
   document.getElementById("add-testimonial").addEventListener("click", function () {
     addItem(document.getElementById("admin-testimonials"), "testimonial", {});
+  });
+  document.getElementById("add-review").addEventListener("click", function () {
+    addItem(document.getElementById("admin-reviews"), "review", {});
+  });
+  document.getElementById("google-settings-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var apiKeyInput = document.getElementById("google-api-key");
+    request("save-google-settings", {
+      place_id: document.getElementById("google-place-id").value.trim(),
+      api_key: apiKeyInput.value.trim(),
+      clear_api_key: document.getElementById("google-clear-key").checked
+    }).then(function (settings) {
+      document.getElementById("google-place-id").value = settings.place_id || "";
+      apiKeyInput.value = "";
+      document.getElementById("google-clear-key").checked = false;
+      document.getElementById("google-key-status").textContent = settings.has_api_key
+        ? "En API-nyckel är konfigurerad. Den visas aldrig här. Lämna fältet tomt för att behålla nuvarande nyckel."
+        : "Ingen API-nyckel är konfigurerad. Nyckeln visas aldrig här.";
+      googleStatus.textContent = "Google-inställningarna har sparats.";
+      googleStatus.classList.remove("error");
+    }).catch(function (error) {
+      googleStatus.textContent = error.message;
+      googleStatus.classList.add("error");
+    });
+  });
+  document.getElementById("refresh-google-reviews").addEventListener("click", function (event) {
+    var button = event.currentTarget;
+    button.disabled = true;
+    request("refresh-google-reviews").then(function (result) {
+      googleStatus.textContent = result.message;
+      googleStatus.classList.toggle("error", !result.refreshed);
+    }).catch(function (error) {
+      googleStatus.textContent = error.message;
+      googleStatus.classList.add("error");
+    }).finally(function () {
+      button.disabled = false;
+    });
   });
   document.getElementById("admin-logout").addEventListener("click", function () {
     request("logout").then(function () {

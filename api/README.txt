@@ -35,8 +35,9 @@ Admin editor and JSON storage
 
 Open https://your-domain.se/admin.html after setup. Admin login can edit
 projects completed, prices, contact details, service areas, map URLs, and
-testimonials. Project images must first be uploaded with FTP to the public
-img/ folder; enter a path such as img/project-photo.jpg in the editor.
+testimonials and reviews. Project images must first be uploaded with FTP to
+the public img/ folder; enter a path such as img/project-photo.jpg in the
+editor.
 
 The private configuration and content data must be outside the public web
 root. When the sibling httpd.private directory exists, the PHP endpoints use
@@ -76,3 +77,21 @@ can create/write to the private directory.
 The admin session expires after 30 minutes idle. Keep a backup of content.json.
 Failed admin login attempts are rate-limited by a temporary hash of the
 connecting IP address; records older than 15 minutes are removed.
+
+Google Places reviews
+=====================
+
+Configure the Google Place ID and Google Places API (New) key in the
+"Google Reviews-inställningar" section of /admin.html. The API key is stored
+in the private config.php, is never sent back to the browser, and is omitted
+from the public reviews response. Leaving the key field blank keeps the
+current value; the clear option removes the saved value. The environment
+variables GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID are supported as
+fallbacks.
+
+Enable Places API (New) and billing in Google Cloud. Restrict the key to the
+Places API and, where possible, to the hosting account's stable outbound IP.
+The API response is cached in the private directory for 24 hours. Use
+"Uppdatera Google-recensioner nu" to request a refresh; a failed refresh keeps
+the previous cache when available. Reviews added in the admin editor are
+combined with Google reviews and deduplicated before public display.
