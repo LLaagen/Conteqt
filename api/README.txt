@@ -39,8 +39,14 @@ testimonials. Project images must first be uploaded with FTP to the public
 img/ folder; enter a path such as img/project-photo.jpg in the editor.
 
 The private configuration and content data must be outside the public web
-root. By default the PHP endpoints use a directory named conteqt-private
-next to the public web root. For a typical cPanel account:
+root. When the sibling httpd.private directory exists, the PHP endpoints use
+httpd.private/conteqt-private. For One.com, the layout is:
+
+  /ACCOUNT/httpd.private/conteqt-private/config.php
+  /ACCOUNT/httpd.www/ (the website files)
+
+Otherwise, the endpoints use a directory named conteqt-private next to the
+public web root. For a typical cPanel account:
 
   /home/ACCOUNT/conteqt-private/config.php
   /home/ACCOUNT/conteqt-private/content.json

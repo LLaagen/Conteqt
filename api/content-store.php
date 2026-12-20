@@ -4,7 +4,25 @@ declare(strict_types=1);
 function contentStoreDirectory(): string
 {
     $configured = getenv('CONTEQT_PRIVATE_DIR');
-    return $configured ?: dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'conteqt-private';
+    $accountDirectory = dirname(__DIR__, 2);
+
+    if ($configured !== false && trim($configured) !== '') {
+        $directory = trim($configured);
+    } else {
+        $oneComPrivateDirectory = $accountDirectory . DIRECTORY_SEPARATOR . 'httpd.private';
+        $directory = is_dir($oneComPrivateDirectory)
+            ? $oneComPrivateDirectory . DIRECTORY_SEPARATOR . 'conteqt-private'
+            : $accountDirectory . DIRECTORY_SEPARATOR . 'conteqt-private';
+    }
+
+    if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        throw new RuntimeException('The private content directory could not be created.');
+    }
+    if (!is_writable($directory)) {
+        throw new RuntimeException('The private content directory is not writable.');
+    }
+
+    return $directory;
 }
 
 function contentStoreConfig(): array

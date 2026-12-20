@@ -4,8 +4,11 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-$recipient = getenv('CONTEQT_MAIL_TO') ?: 'conteqtab@gmail.com';
-$sender = getenv('CONTEQT_MAIL_FROM') ?: 'noreply@conteqt.se';
+const DEFAULT_MAIL_TO = 'conteqtab@gmail.com';
+const DEFAULT_MAIL_FROM = 'noreply@your-domain.tld'; // Replace with an active One.com mailbox.
+
+$recipient = getenv('CONTEQT_MAIL_TO') ?: DEFAULT_MAIL_TO;
+$sender = getenv('CONTEQT_MAIL_FROM') ?: DEFAULT_MAIL_FROM;
 
 function jsonResponse(int $status, array $payload): void
 {
@@ -143,8 +146,6 @@ $headers = [
 ];
 if (validEmail($email)) {
     $headers[] = 'Reply-To: ' . $email;
-} elseif ($phone !== '') {
-    $headers[] = 'Reply-To: ' . $phone;
 }
 
 if (!mail($recipient, $subject, $body, implode("\r\n", $headers))) {
