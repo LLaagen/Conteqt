@@ -9,7 +9,14 @@ header('X-Content-Type-Options: nosniff');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     contentJsonResponse(405, ['ok' => false, 'message' => 'Metoden tillåts inte.']);
 }
-if (!isset($_SERVER['HTTPS']) || strtolower((string) $_SERVER['HTTPS']) === 'off') {
+$isHttps = isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+$remoteAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+$host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+$isLoopback = in_array($remoteAddress, ['127.0.0.1', '::1'], true);
+$isLocalHost = in_array($host, ['localhost:8000', '127.0.0.1:8000'], true);
+$isLocal = $isLoopback && $isLocalHost;
+
+if (!$isHttps && !$isLocal) {
     contentJsonResponse(400, ['ok' => false, 'message' => 'Administrationen kräver en HTTPS-anslutning.']);
 }
 
